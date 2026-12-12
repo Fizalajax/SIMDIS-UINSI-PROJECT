@@ -67,6 +67,7 @@ class IncomingLetterController extends Controller implements HasMiddleware
 
                     $q->where('letter_number', 'like', "%{$search}%")
                         ->orWhere('sender', 'like', "%{$search}%")
+                        ->orWhere('addressed_to', 'like', "%{$search}%")
                         ->orWhere('regarding', 'like', "%{$search}%")
                         ->orWhereHas('createdBy', function ($userQuery) use ($search) {
                             $userQuery->where('full_name', 'like', "%{$search}%");
@@ -117,6 +118,8 @@ class IncomingLetterController extends Controller implements HasMiddleware
             'received_date' => $request->received_date,
 
             'sender' => $request->sender,
+
+            'addressed_to' => $request->addressed_to,
 
             'regarding' => $request->regarding,
 

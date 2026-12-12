@@ -176,10 +176,6 @@
 
                 </x-page.description-row>
 
-                <x-page.description-row
-                    label="Batas Waktu"
-                    :value="$disposition->deadline?->translatedFormat('d F Y') ?? '-'" />
-
                 <x-page.description-row label="Status">
 
                     <x-page.badge.status

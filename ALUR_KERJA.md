@@ -66,6 +66,7 @@ Admin Persuratan / Staf:  Surat Masuk ──► Tambah
 store():
   ├─ agenda_number otomatis  SM-<tahun>-<urut 6 digit>
   ├─ file PDF diunggah ke disk "local" (storage/app/private/incoming_letters)
+  ├─ addressed_to ("Ditujukan") = teks bebas, opsional
   ├─ created_by = user login
   └─ status = "Baru" (default)
         │
@@ -347,3 +348,57 @@ memproses dan menyelesaikan bagiannya, dan ketika semua penerima selesai, dispos
 maupun surat masuk otomatis menjadi `Selesai`. Surat keluar dicatat terpisah tanpa
 alur disposisi. Administrator dan Rektor dapat menarik laporan berdasarkan periode,
 status, dan prioritas dalam bentuk PDF atau Excel.
+
+---
+
+## 12. Menambah Fitur pada Surat Masuk
+
+Titik-titik yang harus disentuh saat menambah kolom/fitur baru di surat masuk,
+urut dari data ke tampilan.
+
+### 12.1 Wajib (fitur tidak jalan tanpa ini)
+
+| # | File | Yang diubah |
+|---|---|---|
+| 1 | [database/migrations/](database/migrations/) | Migration **baru** (`php artisan make:migration`). Jangan edit migration lama — data yang sudah ada tidak ikut berubah. |
+| 2 | [app/Models/IncomingLetter.php](app/Models/IncomingLetter.php) | Tambah kolom ke `$fillable`; kalau perlu `casts()` (tanggal/angka) atau relasi baru. |
+| 3 | [StoreIncomingLetterRequest.php](app/Http/Requests/StoreIncomingLetterRequest.php) | Rule validasi + pesan Indonesia di `messages()`. |
+| 4 | [UpdateIncomingLetterRequest.php](app/Http/Requests/UpdateIncomingLetterRequest.php) | Rule yang sama. `update()` memakai `$request->validated()`, jadi kolom yang tidak ada di sini akan **dibuang diam-diam**. |
+| 5 | [IncomingLetterController.php](app/Http/Controllers/IncomingLetterController.php) → `store()` | **Wajib**: `store()` mengisi field satu per satu manual (bukan `validated()`), jadi kolom baru tidak tersimpan kalau tidak ditambah di sini. |
+| 6 | [_form.blade.php](resources/views/incoming_letters/_form.blade.php) | Input-nya. Satu file ini dipakai form tambah, form edit, **dan** modal di halaman index — tulis sekali, tampil di tiga tempat. |
+
+### 12.2 Kalau perlu tampil / bisa dicari
+
+| # | File | Yang diubah |
+|---|---|---|
+| 7 | [show.blade.php](resources/views/incoming_letters/show.blade.php) | Satu `x-page.description-row` di *Informasi Surat*. |
+| 8 | [index.blade.php](resources/views/incoming_letters/index.blade.php) | Kolom `<th>`/`<td>` **dan** `colspan` baris kosong (saat ini `colspan="10"`) ikut disesuaikan. |
+| 9 | [IncomingLetterController.php](app/Http/Controllers/IncomingLetterController.php) → `index()` | `orWhere(...)` di pencarian, atau `with(...)` kalau kolomnya relasi. |
+| 10 | [IncomingLetterController.php](app/Http/Controllers/IncomingLetterController.php) → `show()` | Tambah nama relasi di `load([...])` kalau fitur baru berupa relasi. |
+
+### 12.3 Kalau masuk laporan
+
+| # | File | Yang diubah |
+|---|---|---|
+| 11 | [ReportsExport.php](app/Exports/ReportsExport.php) | Baris `sheet` surat masuk (baris 46–49). |
+| 12 | [ReportController.php](app/Http/Controllers/ReportController.php) | Rule filter, query, dan parameter kiriman ke view/export. |
+| 13 | [reports/index.blade.php](resources/views/reports/index.blade.php) | Input filter + parameter di link PDF/Excel. |
+
+### 12.4 Kalau perlu data contoh
+
+[database/factories/](database/factories/) (belum ada `IncomingLetterFactory`) dan
+[database/seeders/IncomingLetterSeeder.php](database/seeders/IncomingLetterSeeder.php).
+
+### 12.5 Jebakan yang sering terlewat
+
+- **`create()`/`edit()`** baru perlu diubah kalau kolomnya berupa **pilihan**
+  (dropdown): kirim datanya lewat `compact(...)` di controller. Untuk input teks,
+  cukup edit `_form.blade.php`.
+- **`edit()` menolak surat non-`Baru`.** Fitur yang harus bisa diubah setelah
+  didisposisi perlu penyesuaian guard di situ.
+- **`store()` vs `update()` tidak simetris**: `store()` manual per-field,
+  `update()` lewat `validated()`. Kolom baru bisa "hilang" hanya di salah satunya.
+- **Status surat** hanya berubah lewat `DispositionController`, bukan dari form
+  surat masuk. Jangan menambah input `status` di `_form`.
+- **Seeder lama dan data produksi** aman hanya jika kolom baru `nullable()` atau
+  punya `default`.

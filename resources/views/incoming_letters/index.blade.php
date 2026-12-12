@@ -80,6 +80,10 @@
                         Pengirim
                     </th>
 
+                    <th class="align-middle" width="220">
+                        Ditujukan
+                    </th>
+
                     <th class="align-middle" width="260">
                         Perihal
                     </th>
@@ -128,6 +132,10 @@
 
                         <td class="align-middle">
                             {{ $letter->sender }}
+                        </td>
+
+                        <td class="align-middle">
+                            {{ $letter->addressed_to }}
                         </td>
 
                         <td class="align-middle">

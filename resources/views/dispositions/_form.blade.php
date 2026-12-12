@@ -218,34 +218,6 @@
 
         </div>
 
-        {{-- Deadline --}}
-        <div class="form-group">
-
-            <label>
-                Batas Waktu
-            </label>
-
-            <input
-                type="date"
-                name="deadline"
-                class="form-control @error('deadline') is-invalid @enderror"
-                value="{{ old(
-                    'deadline',
-                    isset($disposition)
-                        ? $disposition->deadline?->format('Y-m-d')
-                        : ''
-                ) }}">
-
-            @error('deadline')
-
-                <span class="invalid-feedback">
-                    {{ $message }}
-                </span>
-
-            @enderror
-
-        </div>
-
         {{-- Status --}}
         <div class="form-group">
 

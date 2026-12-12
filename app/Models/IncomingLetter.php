@@ -20,6 +20,7 @@ class IncomingLetter extends Model
         'letter_date',
         'received_date',
         'sender',
+        'addressed_to',
         'regarding',
         'priority',
         'attachment',

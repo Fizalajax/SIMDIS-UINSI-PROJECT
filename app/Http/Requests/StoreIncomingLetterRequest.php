@@ -44,6 +44,12 @@ class StoreIncomingLetterRequest extends FormRequest
                 'max:255',
             ],
 
+            'addressed_to' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
             'regarding' => [
                 'required',
                 'string',
@@ -90,6 +96,7 @@ class StoreIncomingLetterRequest extends FormRequest
             'received_date.required' => 'Tanggal diterima wajib diisi.',
 
             'sender.required' => 'Pengirim wajib diisi.',
+            'addressed_to.required' => 'Ditujukan wajib diisi.',
             'regarding.required' => 'Perihal wajib diisi.',
 
             'priority.required' => 'Prioritas surat wajib dipilih.',

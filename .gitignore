@@ -35,3 +35,6 @@ Thumbs.db
 app-tree.txt
 database-tree.txt
 struktur.txt
+
+# Graphify knowledge graph output
+/graphify-out

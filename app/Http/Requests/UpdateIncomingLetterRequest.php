@@ -24,6 +24,7 @@ class UpdateIncomingLetterRequest extends FormRequest
             'letter_date' => 'required|date',
             'received_date' => 'required|date',
             'sender' => 'required|string|max:255',
+            'addressed_to' => 'required|string|max:255',
             'regarding' => 'required|string|max:255',
             'priority' => 'required',
             'attachment' => 'nullable|string|max:255',

@@ -55,6 +55,33 @@
 
     </div>
 
+    {{-- Ditujukan --}}
+    <div class="col-md-6">
+
+        <div class="form-group">
+
+            <label>
+                Ditujukan
+                <span class="text-danger">*</span>
+            </label>
+
+            <input
+                type="text"
+                name="addressed_to"
+                class="form-control @error('addressed_to') is-invalid @enderror"
+                value="{{ old('addressed_to', $incomingLetter->addressed_to ?? '') }}"
+                required>
+
+            @error('addressed_to')
+                <span class="invalid-feedback">
+                    {{ $message }}
+                </span>
+            @enderror
+
+        </div>
+
+    </div>
+
 
     {{-- Tanggal Surat --}}
     <div class="col-md-6">

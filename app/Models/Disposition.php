@@ -19,17 +19,9 @@ class Disposition extends Model
         'instruction',
         'note',
         'priority',
-        'deadline',
         'status',
         'created_by',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'deadline' => 'date',
-        ];
-    }
 
     public function incomingLetter(): BelongsTo
     {

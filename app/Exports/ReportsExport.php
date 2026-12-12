@@ -44,6 +44,7 @@ class ReportsExport implements FromCollection, WithHeadings
                         'received_date' => $letter->received_date
                             ?->format('d-m-Y') ?? '-',
                         'sender' => $letter->sender,
+                        'addressed_to' => $letter->addressed_to,
                         'regarding' => $letter->regarding,
                         'priority' => $letter->priority,
                         'status' => $letter->status,
@@ -131,6 +132,7 @@ class ReportsExport implements FromCollection, WithHeadings
                 'Nomor Surat',
                 'Tanggal Terima',
                 'Pengirim',
+                'Ditujukan',
                 'Perihal',
                 'Prioritas',
                 'Status',

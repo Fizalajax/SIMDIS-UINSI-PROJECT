@@ -47,11 +47,6 @@ class UpdateDispositionRequest extends FormRequest
                 'in:Biasa,Penting,Segera,Rahasia',
             ],
 
-            'deadline' => [
-                'nullable',
-                'date',
-            ],
-
         ];
     }
 }

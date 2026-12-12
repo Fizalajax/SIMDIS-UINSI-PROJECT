@@ -74,8 +74,6 @@
 
                     <th>Prioritas</th>
 
-                    <th>Batas Waktu</th>
-
                     <th>Status</th>
 
                     <th width="180">Aksi</th>
@@ -169,14 +167,6 @@
                             <x-page.badge.priority
                                 :value="$disposition->priority"
                             />
-
-                        </td>
-
-
-                        {{-- Batas Waktu --}}
-                        <td>
-
-                            {{ $disposition->deadline?->translatedFormat('d F Y') ?? '-' }}
 
                         </td>
 

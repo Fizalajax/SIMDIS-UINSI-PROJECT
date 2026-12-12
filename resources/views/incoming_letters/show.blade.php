@@ -106,6 +106,10 @@
                 <x-page.description-row
                     label="Pengirim"
                     :value="$incomingLetter->sender" />
+                
+                <x-page.description-row
+                    label="Ditujukan"
+                    :value="$incomingLetter->addressed_to" />
 
                 <x-page.description-row
                     label="Perihal"
