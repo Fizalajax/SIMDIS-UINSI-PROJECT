@@ -50,6 +50,13 @@ class StoreIncomingLetterRequest extends FormRequest
                 'max:255',
             ],
 
+            'contact' => [
+                'required',
+                'string',
+                'max:15',
+                'regex:/^(-|(\+62|62|0)8[1-9][0-9]{7,10})$/',
+            ],
+
             'regarding' => [
                 'required',
                 'string',
@@ -97,6 +104,9 @@ class StoreIncomingLetterRequest extends FormRequest
 
             'sender.required' => 'Pengirim wajib diisi.',
             'addressed_to.required' => 'Ditujukan wajib diisi.',
+            'contact.required' => 'Kontak di isi jika tidak ada beri (-).',
+            'contact.max' => 'Kontak maksimal 15 karakter.',
+            'contact.regex' => 'Kontak harus nomor HP Indonesia (contoh: 081234567890 atau +6281234567890), atau (-).',
             'regarding.required' => 'Perihal wajib diisi.',
 
             'priority.required' => 'Prioritas surat wajib dipilih.',

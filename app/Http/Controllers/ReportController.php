@@ -32,7 +32,7 @@ class ReportController extends Controller implements HasMiddleware
         $request->validate([
             'type' => [
                 'nullable',
-                'in:incoming,outgoing,disposition',
+                'in:all,incoming,outgoing,disposition',
             ],
 
             'date_from' => [
@@ -63,7 +63,7 @@ class ReportController extends Controller implements HasMiddleware
             'priority.in' => 'Prioritas tidak valid.',
         ]);
 
-        $type = $request->input('type', 'incoming');
+        $type = $request->input('type', 'all');
 
         $dateFrom = $request->input('date_from');
         $dateTo = $request->input('date_to');
@@ -99,7 +99,7 @@ class ReportController extends Controller implements HasMiddleware
         $request->validate([
             'type' => [
                 'nullable',
-                'in:incoming,outgoing,disposition',
+                'in:all,incoming,outgoing,disposition',
             ],
 
             'date_from' => [
@@ -130,7 +130,7 @@ class ReportController extends Controller implements HasMiddleware
             'priority.in' => 'Prioritas tidak valid.',
         ]);
 
-        $type = $request->input('type', 'incoming');
+        $type = $request->input('type', 'all');
 
         $dateFrom = $request->input('date_from');
         $dateTo = $request->input('date_to');
@@ -175,7 +175,7 @@ class ReportController extends Controller implements HasMiddleware
         $request->validate([
             'type' => [
                 'nullable',
-                'in:incoming,outgoing,disposition',
+                'in:all,incoming,outgoing,disposition',
             ],
 
             'date_from' => [
@@ -206,7 +206,7 @@ class ReportController extends Controller implements HasMiddleware
             'priority.in' => 'Prioritas tidak valid.',
         ]);
 
-        $type = $request->input('type', 'incoming');
+        $type = $request->input('type', 'all');
         $dateFrom = $request->input('date_from');
         $dateTo = $request->input('date_to');
         $status = $request->input('status');
@@ -243,6 +243,41 @@ class ReportController extends Controller implements HasMiddleware
         ?string $status,
         ?string $priority
     ) {
+        /*
+        |--------------------------------------------------------------------------
+        | Semua Jenis
+        |--------------------------------------------------------------------------
+        */
+
+        if ($type === 'all') {
+
+            return [
+                'incoming' => $this->getReportData(
+                    'incoming',
+                    $dateFrom,
+                    $dateTo,
+                    $status,
+                    $priority
+                ),
+
+                'outgoing' => $this->getReportData(
+                    'outgoing',
+                    $dateFrom,
+                    $dateTo,
+                    $status,
+                    $priority
+                ),
+
+                'disposition' => $this->getReportData(
+                    'disposition',
+                    $dateFrom,
+                    $dateTo,
+                    $status,
+                    $priority
+                ),
+            ];
+        }
+
         /*
         |--------------------------------------------------------------------------
         | Surat Masuk

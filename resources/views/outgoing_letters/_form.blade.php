@@ -66,6 +66,27 @@
     <div class="form-group">
 
         <label>
+            Kepada <span class="text-danger">*</span>
+        </label>
+
+        <input
+            type="text"
+            name="addressed_to"
+            class="form-control @error('addressed_to') is-invalid @enderror"
+            value="{{ old('addressed_to', $outgoingLetter->addressed_to ?? '') }}"
+            required>
+
+        @error('addressed_to')
+            <span class="invalid-feedback">
+                {{ $message }}
+            </span>
+        @enderror
+
+    </div>
+
+    <div class="form-group">
+
+        <label>
             Perihal <span class="text-danger">*</span>
         </label>
 

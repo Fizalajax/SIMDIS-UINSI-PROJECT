@@ -82,6 +82,37 @@
 
     </div>
 
+    {{-- Kontak --}}
+    <div class="col-md-6">
+
+        <div class="form-group">
+
+            <label>
+                Kontak Pengirim
+                <span class="text-danger">*</span>
+            </label>
+
+            <input
+                type="text"
+                name="contact"
+                class="form-control @error('contact') is-invalid @enderror"
+                value="{{ old('contact', $incomingLetter->contact ?? '') }}"
+                maxlength="15"
+                inputmode="tel"
+                pattern="(-|([+]62|62|0)8[1-9][0-9]{7,10})"
+                title="Nomor HP Indonesia, contoh 081234567890 atau +6281234567890, atau -"
+                required>
+
+            @error('contact')
+                <span class="invalid-feedback">
+                    {{ $message }}
+                </span>
+            @enderror
+
+        </div>
+
+    </div>
+
 
     {{-- Tanggal Surat --}}
     <div class="col-md-6">

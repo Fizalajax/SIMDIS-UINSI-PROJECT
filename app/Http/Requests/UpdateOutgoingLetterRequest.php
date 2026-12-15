@@ -32,6 +32,12 @@ class UpdateOutgoingLetterRequest extends FormRequest
                 'max:255',
             ],
 
+            'addressed_to' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
             'regarding' => [
                 'required',
                 'string',

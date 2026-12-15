@@ -84,6 +84,10 @@
                         Ditujukan
                     </th>
 
+                    <th class="align-middle" width="160">
+                        Kontak
+                    </th>
+
                     <th class="align-middle" width="260">
                         Perihal
                     </th>
@@ -139,6 +143,10 @@
                         </td>
 
                         <td class="align-middle">
+                            {{ $letter->contact }}
+                        </td>
+
+                        <td class="align-middle">
                             {{ Str::limit($letter->regarding, 55) }}
                         </td>
 
@@ -177,14 +185,16 @@
                                         icon="fas fa-eye"
                                         title="Detail" />
 
-                                    @if($letter->file)
+                                    @if(
+                                        auth()->user()->can('disposition.create')
+                                        && $letter->status === 'Baru'
+                                    )
 
                                         <x-page.button
-                                            :href="route('incoming-letters.file', $letter)"
-                                            color="success"
-                                            icon="fas fa-file-pdf"
-                                            title="Download"
-                                            download />
+                                            :href="route('dispositions.create', ['incoming_letter_id' => $letter->id])"
+                                            color="primary"
+                                            icon="fas fa-share"
+                                            title="Buat Disposisi" />
 
                                     @endif
 
@@ -227,7 +237,7 @@
 
                     <tr>
 
-                        <td colspan="10">
+                        <td colspan="11">
 
                             <x-page.empty
                                 title="Belum ada surat masuk">

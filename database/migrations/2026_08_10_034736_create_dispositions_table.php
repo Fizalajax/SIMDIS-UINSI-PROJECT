@@ -17,6 +17,8 @@ return new class extends Migration
 
             $table->uuid('uuid')->unique();
 
+            $table->string('agenda_number')->nullable()->index();
+
             $table->foreignId('incoming_letter_id')
                 ->constrained('incoming_letters')
                 ->cascadeOnDelete();

@@ -10,7 +10,7 @@ class NumberGenerator
 
     public const OUTGOING = 'SK';
 
-    public const DISPOSITION = 'DSP';
+    public const DISPOSITION = 'DIS-SM';
     
     public static function generate(
         string $prefix,

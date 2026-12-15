@@ -360,7 +360,7 @@ urut dari data ke tampilan.
 
 | # | File | Yang diubah |
 |---|---|---|
-| 1 | [database/migrations/](database/migrations/) | Migration **baru** (`php artisan make:migration`). Jangan edit migration lama — data yang sudah ada tidak ikut berubah. |
+| 1 | [database/migrations/](database/migrations/2026_07_31_020302_create_incoming_letters_table.php) | Migration **lama** (`php artisan migrate:fresh --seed`). |
 | 2 | [app/Models/IncomingLetter.php](app/Models/IncomingLetter.php) | Tambah kolom ke `$fillable`; kalau perlu `casts()` (tanggal/angka) atau relasi baru. |
 | 3 | [StoreIncomingLetterRequest.php](app/Http/Requests/StoreIncomingLetterRequest.php) | Rule validasi + pesan Indonesia di `messages()`. |
 | 4 | [UpdateIncomingLetterRequest.php](app/Http/Requests/UpdateIncomingLetterRequest.php) | Rule yang sama. `update()` memakai `$request->validated()`, jadi kolom yang tidak ada di sini akan **dibuang diam-diam**. |

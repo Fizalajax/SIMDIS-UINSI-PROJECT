@@ -17,6 +17,7 @@ class OutgoingLetter extends Model
         'letter_number',
         'letter_date',
         'recipient',
+        'addressed_to',
         'regarding',
         'priority',
         'attachment',

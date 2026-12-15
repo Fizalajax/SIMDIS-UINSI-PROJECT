@@ -79,6 +79,10 @@
                 </th>
 
                 <th class="align-middle">
+                    Kepada
+                </th>
+
+                <th class="align-middle">
                     Perihal
                 </th>
 
@@ -122,6 +126,10 @@
 
                     <td class="align-middle" style="min-width:220px">
                         {{ $letter->recipient }}
+                    </td>
+
+                    <td class="align-middle" style="min-width:180px">
+                        {{ $letter->addressed_to ?: '-' }}
                     </td>
 
                     <td class="align-middle" style="min-width:260px">
@@ -199,7 +207,7 @@
 
                 <tr>
 
-                    <td colspan="9">
+                    <td colspan="10">
 
                         <x-page.empty
                             title="Belum ada surat keluar">

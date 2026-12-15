@@ -25,6 +25,7 @@ class UpdateIncomingLetterRequest extends FormRequest
             'received_date' => 'required|date',
             'sender' => 'required|string|max:255',
             'addressed_to' => 'required|string|max:255',
+            'contact' => 'required|string|max:15|regex:/^(-|(\+62|62|0)8[1-9][0-9]{7,10})$/',
             'regarding' => 'required|string|max:255',
             'priority' => 'required',
             'attachment' => 'nullable|string|max:255',

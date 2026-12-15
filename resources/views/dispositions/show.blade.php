@@ -79,7 +79,11 @@
             <x-page.description-table>
 
                 <x-page.description-row
-                    label="Nomor Agenda"
+                    label="Nomor Agenda Disposisi"
+                    :value="$disposition->agenda_number ?? '-'" />
+
+                <x-page.description-row
+                    label="Nomor Agenda Surat"
                     :value="$disposition->incomingLetter?->agenda_number ?? '-'" />
 
                 <x-page.description-row

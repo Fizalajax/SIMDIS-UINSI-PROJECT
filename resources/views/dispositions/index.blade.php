@@ -101,8 +101,14 @@
                         <td>
 
                             <strong>
-                                {{ $disposition->incomingLetter?->agenda_number ?? '-' }}
+                                {{ $disposition->agenda_number ?? $disposition->incomingLetter?->agenda_number ?? '-' }}
                             </strong>
+
+                            <br>
+
+                            <small class="text-muted">
+                                Surat Masuk: {{ $disposition->incomingLetter?->agenda_number ?? '-' }}
+                            </small>
 
                             <br>
 

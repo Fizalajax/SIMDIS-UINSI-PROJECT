@@ -86,6 +86,10 @@
                     :value="$outgoingLetter->recipient" />
 
                 <x-page.description-row
+                    label="Kepada"
+                    :value="$outgoingLetter->addressed_to" />
+
+                <x-page.description-row
                     label="Perihal"
                     :value="$outgoingLetter->regarding" />
 

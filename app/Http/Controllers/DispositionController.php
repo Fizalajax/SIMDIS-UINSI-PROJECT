@@ -10,6 +10,8 @@ use App\Models\IncomingLetter;
 use App\Models\User;
 use App\Models\DispositionRecipient;
 
+use App\Services\NumberGenerator;
+
 use App\Http\Requests\StoreDispositionRequest;
 use App\Http\Requests\UpdateDispositionRequest;
 
@@ -170,6 +172,12 @@ class DispositionController extends Controller implements HasMiddleware
                         'instruction',
                         'like',
                         "%{$search}%"
+                    )
+
+                    ->orWhere(
+                        'agenda_number',
+                        'like',
+                        "%{$search}%"
                     );
 
                 });
@@ -247,6 +255,11 @@ class DispositionController extends Controller implements HasMiddleware
         unset($data['recipient_ids']);
 
         $data['created_by'] = Auth::id();
+
+        $data['agenda_number'] = NumberGenerator::generate(
+            NumberGenerator::DISPOSITION,
+            'dispositions'
+        );
 
         /*
          * Pastikan satu surat masuk hanya memiliki

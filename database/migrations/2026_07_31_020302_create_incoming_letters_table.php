@@ -29,6 +29,8 @@ return new class extends Migration
 
             $table->string('addressed_to')->index();
 
+            $table->string('contact')->index();
+
             $table->string('regarding')->index();
 
             $table->enum('priority', [

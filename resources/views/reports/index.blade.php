@@ -53,6 +53,12 @@
                         class="form-control">
 
                         <option
+                            value="all"
+                            {{ $type === 'all' ? 'selected' : '' }}>
+                            Semua Jenis
+                        </option>
+
+                        <option
                             value="incoming"
                             {{ $type === 'incoming' ? 'selected' : '' }}>
                             Surat Masuk
@@ -150,6 +156,32 @@
                                 value="Didisposisi"
                                 {{ $status === 'Didisposisi' ? 'selected' : '' }}>
                                 Didisposisi
+                            </option>
+
+                            <option
+                                value="Selesai"
+                                {{ $status === 'Selesai' ? 'selected' : '' }}>
+                                Selesai
+                            </option>
+
+                        @elseif($type === 'all')
+
+                            <option
+                                value="Baru"
+                                {{ $status === 'Baru' ? 'selected' : '' }}>
+                                Baru
+                            </option>
+
+                            <option
+                                value="Didisposisi"
+                                {{ $status === 'Didisposisi' ? 'selected' : '' }}>
+                                Didisposisi
+                            </option>
+
+                            <option
+                                value="Diproses"
+                                {{ $status === 'Diproses' ? 'selected' : '' }}>
+                                Diproses
                             </option>
 
                             <option
@@ -300,365 +332,71 @@
 
 
 <x-page.card
+<x-page.card
     title="Hasil Laporan"
     icon="fas fa-file-alt">
 
     <x-alert />
 
 
-    {{-- ======================================================
-         SURAT MASUK
-    ======================================================= --}}
+    @php
+        $reportSections = $type === 'all'
+            ? ['incoming', 'outgoing', 'disposition']
+            : [$type];
 
-    @if($type === 'incoming')
+        $reportLabels = [
+            'incoming' => 'Surat Masuk',
+            'outgoing' => 'Surat Keluar',
+            'disposition' => 'Disposisi',
+        ];
 
-        <div class="table-responsive">
+        $reportIcons = [
+            'incoming' => 'fas fa-envelope',
+            'outgoing' => 'fas fa-paper-plane',
+            'disposition' => 'fas fa-share',
+        ];
 
-            <table class="table table-bordered table-hover">
+        $reportData = $type === 'all'
+            ? $data
+            : [$type => $data];
 
-                <thead class="bg-light">
+        $totalData = collect($reportData)
+            ->sum(function ($items) {
+                return $items->count();
+            });
+    @endphp
 
-                    <tr>
 
-                        <th width="50">
-                            No
-                        </th>
+    @foreach($reportSections as $section)
 
-                        <th>
-                            Agenda
-                        </th>
+        @if($type === 'all')
 
-                        <th>
-                            Nomor Surat
-                        </th>
+            <h6 class="font-weight-bold text-uppercase text-muted mt-4 mb-3">
 
-                        <th>
-                            Tanggal Terima
-                        </th>
+                <i class="{{ $reportIcons[$section] }} mr-1"></i>
 
-                        <th>
-                            Pengirim
-                        </th>
+                {{ $reportLabels[$section] }}
 
-                        <th>
-                            Perihal
-                        </th>
+                <span class="badge badge-light border ml-1">
+                    {{ $reportData[$section]->count() }}
+                </span>
 
-                        <th>
-                            Prioritas
-                        </th>
+            </h6>
 
-                        <th>
-                            Status
-                        </th>
+        @endif
 
-                    </tr>
+        @include('reports.partials.' . $section . '_table', [
+            'data' => $reportData[$section],
+        ])
 
-                </thead>
-
-                <tbody>
-
-                    @forelse($data as $letter)
-
-                        <tr>
-
-                            <td class="text-center">
-                                {{ $loop->iteration }}
-                            </td>
-
-                            <td>
-                                {{ $letter->agenda_number }}
-                            </td>
-
-                            <td>
-                                {{ $letter->letter_number }}
-                            </td>
-
-                            <td>
-                                {{ $letter->received_date?->translatedFormat('d F Y') ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ $letter->sender }}
-                            </td>
-
-                            <td>
-                                {{ $letter->regarding }}
-                            </td>
-
-                            <td>
-
-                                <x-page.badge.priority
-                                    :value="$letter->priority" />
-
-                            </td>
-
-                            <td>
-
-                                <x-page.badge.status
-                                    :value="$letter->status" />
-
-                            </td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-
-                            <td
-                                colspan="8"
-                                class="text-center text-muted py-4">
-
-                                Tidak ada data surat masuk.
-
-                            </td>
-
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-
-    {{-- ======================================================
-         SURAT KELUAR
-    ======================================================= --}}
-
-    @elseif($type === 'outgoing')
-
-        <div class="table-responsive">
-
-            <table class="table table-bordered table-hover">
-
-                <thead class="bg-light">
-
-                    <tr>
-
-                        <th width="50">
-                            No
-                        </th>
-
-                        <th>
-                            Agenda
-                        </th>
-
-                        <th>
-                            Nomor Surat
-                        </th>
-
-                        <th>
-                            Tanggal Surat
-                        </th>
-
-                        <th>
-                            Tujuan
-                        </th>
-
-                        <th>
-                            Perihal
-                        </th>
-
-                        <th>
-                            Prioritas
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    @forelse($data as $letter)
-
-                        <tr>
-
-                            <td class="text-center">
-                                {{ $loop->iteration }}
-                            </td>
-
-                            <td>
-                                {{ $letter->agenda_number }}
-                            </td>
-
-                            <td>
-                                {{ $letter->letter_number }}
-                            </td>
-
-                            <td>
-                                {{ $letter->letter_date?->translatedFormat('d F Y') ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ $letter->recipient }}
-                            </td>
-
-                            <td>
-                                {{ $letter->regarding }}
-                            </td>
-
-                            <td>
-
-                                <x-page.badge.priority
-                                    :value="$letter->priority" />
-
-                            </td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-
-                            <td
-                                colspan="7"
-                                class="text-center text-muted py-4">
-
-                                Tidak ada data surat keluar.
-
-                            </td>
-
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-
-    {{-- ======================================================
-         DISPOSISI
-    ======================================================= --}}
-
-    @elseif($type === 'disposition')
-
-        <div class="table-responsive">
-
-            <table class="table table-bordered table-hover">
-
-                <thead class="bg-light">
-
-                    <tr>
-
-                        <th width="50">
-                            No
-                        </th>
-
-                        <th>
-                            Agenda Surat
-                        </th>
-
-                        <th>
-                            Nomor Surat
-                        </th>
-
-                        <th>
-                            Pengirim
-                        </th>
-
-                        <th>
-                            Perihal
-                        </th>
-
-                        <th>
-                            Prioritas
-                        </th>
-
-                        <th>
-                            Status
-                        </th>
-
-                        <th>
-                            Tanggal
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    @forelse($data as $disposition)
-
-                        <tr>
-
-                            <td class="text-center">
-                                {{ $loop->iteration }}
-                            </td>
-
-                            <td>
-                                {{ $disposition->incomingLetter?->agenda_number ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ $disposition->incomingLetter?->letter_number ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ $disposition->incomingLetter?->sender ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ $disposition->incomingLetter?->regarding ?? '-' }}
-                            </td>
-
-                            <td>
-
-                                <x-page.badge.priority
-                                    :value="$disposition->priority" />
-
-                            </td>
-
-                            <td>
-
-                                <x-page.badge.status
-                                    :value="$disposition->status" />
-
-                            </td>
-
-                            <td>
-                                {{ $disposition->created_at?->translatedFormat('d F Y') ?? '-' }}
-                            </td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-
-                            <td
-                                colspan="8"
-                                class="text-center text-muted py-4">
-
-                                Tidak ada data disposisi.
-
-                            </td>
-
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    @endif
+    @endforeach
 
 
     <div class="mt-3 text-muted">
 
         <small>
             Total data:
-            <strong>{{ $data->count() }}</strong>
+            <strong>{{ $totalData }}</strong>
         </small>
 
     </div>

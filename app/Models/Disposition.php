@@ -15,6 +15,7 @@ class Disposition extends Model
 
     protected $fillable = [
         'uuid',
+        'agenda_number',
         'incoming_letter_id',
         'instruction',
         'note',

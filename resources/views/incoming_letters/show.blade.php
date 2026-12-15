@@ -111,6 +111,30 @@
                     label="Ditujukan"
                     :value="$incomingLetter->addressed_to" />
 
+                <x-page.description-row label="Kontak">
+
+                    @if($incomingLetter->contact && $incomingLetter->contact !== '-')
+
+                        <span
+                            class="contact-copy text-primary"
+                            role="button"
+                            tabindex="0"
+                            title="Klik untuk menyalin"
+                            data-contact="{{ $incomingLetter->contact }}">
+
+                            {{ $incomingLetter->contact }}
+                            <i class="fas fa-copy ml-1"></i>
+
+                        </span>
+
+                    @else
+
+                        -
+
+                    @endif
+
+                </x-page.description-row>
+
                 <x-page.description-row
                     label="Perihal"
                     :value="$incomingLetter->regarding" />
@@ -177,5 +201,44 @@
     </div>
 
 </div>
+
+@push('js')
+
+    <script>
+        $(document).on('click keydown', '.contact-copy', function (e) {
+
+            if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') {
+                return;
+            }
+
+            const contact = this.dataset.contact;
+
+            const notify = () => Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: 'Kontak disalin',
+                showConfirmButton: false,
+                timer: 1500,
+            });
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(contact).then(notify);
+
+                return;
+            }
+
+            const textarea = document.createElement('textarea');
+            textarea.value = contact;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            textarea.remove();
+            notify();
+
+        });
+    </script>
+
+@endpush
 
 @stop
