@@ -24,7 +24,7 @@ middleware `permission:*` pada controller, dan `@can` pada sidebar/menu.
 | `disposition.process` / `.complete` | ✓ | ✓ | ✓ | ✓ |
 | `disposition.delete` | ✓ | — | — | — |
 | `reports.view` | ✓ | — | ✓ | — |
-| `positions.*`, `users.*` | ✓ | — | — | — |
+| `positions.*`, `officials.*`, `users.*` | ✓ | — | — | — |
 
 Catatan tambahan yang tidak tercermin di permission:
 
@@ -48,8 +48,12 @@ Buka /  ──► sudah login? ──ya──► /dashboard
 Logout  ──► session dihapus ──► /login
 ```
 
-- Akun: `admin@`, `persuratan@`, `rektor@`, `staff@kampus.ac.id` — password `password`
-  (dari `UserSeeder`, bukan `DatabaseSeeder`).
+- Akun demo: `admin@kampus.ac.id`, `persuratan@kampus.ac.id`,
+  `rektor@kampus.ac.id`, `staff@kampus.ac.id` — password `password`.
+  Akun ini dibuat oleh `UserSeeder`, **bukan** oleh `DatabaseSeeder`,
+  jadi harus dijalankan terpisah setelah `php artisan db:seed`.
+- Role user di-assign saat seeding: Administrator, Admin Persuratan, Rektor,
+  Staf — satu role per akun.
 - Tidak ada rute registrasi mandiri; user dibuat oleh Administrator lewat menu **User**.
 
 ---
@@ -85,7 +89,7 @@ Aturan:
   (clipboard + fallback `execCommand`, toast SweetAlert).
 - File hanya bisa diunduh lewat rute `incoming-letters/{id}/file` (sudah terautentikasi),
   bukan URL publik.
-- Data lama: `baru` → `dididposisi` → `selesai` berubah otomatis dari alur disposisi.
+- Data lama: `Baru` → `Didisposisi` → `Selesai` berubah otomatis dari alur disposisi.
 
 ### Status surat masuk
 
@@ -106,9 +110,16 @@ Surat masuk (Baru)
 DispositionController::store()
   ├─ agenda_number otomatis  DIS-SM-<tahun>-<urut 6 digit>
   ├─ tolak jika surat sudah punya disposisi (1 surat = 1 disposisi utama)
+  ├─ wajib pilih official_id (Pejabat yang Mendisposisi, dari officials aktif)
+  ├─ wajib pilih recipient_ids minimal 1 user aktif
+  ├─ wajib priority (Biasa/Penting/Segera/Rahasia); instruction & note opsional
   ├─ status disposisi = "Baru"
   ├─ tiap penerima dibuat row DispositionRecipient(status = "Baru")
   └─ status surat masuk → "Didisposisi"
+        │
+        ▼
+Detail disposisi juga punya tombol "Cetak" → /dispositions/{id}/print
+(permission disposition.view + cek penerima/role, sama seperti show)
         │
         ▼
 Penerima membuka detail disposisi
@@ -140,6 +151,9 @@ Aturan lain:
 - Nomor agenda disposisi (`DIS-SM-...`) tampil di daftar/disposisi/laporan; data lama
   (`agenda_number` NULL) fallback ke agenda surat masuk. Link agenda di laporan
   disposisi menuju detail disposisi, bukan detail surat masuk.
+- Pilihan pejabat (`official_id`) dan penerima (`recipient_ids`) hanya mengambil
+  data yang **aktif** (`is_active = true`), diurutkan berdasarkan nama.
+- `process` hanya boleh dari status `Baru`; `complete` hanya dari `Diproses`.
 
 ---
 
@@ -189,10 +203,21 @@ Jabatan (positions.*)  ──► CRUD jabatan, dipakai sebagai atribut user
 User (users.*)         ──► CRUD user + assign 1 role
                             ├─ is_active = false → tidak muncul di pilihan penerima disposisi
                             └─ password di-hash otomatis (cast "hashed")
+Pejabat (officials.*)  ──► CRUD pejabat: name, position, is_active
+                            ├─ is_active = false → tidak muncul di pilihan pejabat disposisi
+                            └─ dihapus → official_id di disposisi jadi NULL (nullOnDelete)
 ```
 
-Hapus user dibatasi FK `restrictOnDelete` pada disposisi/surat — user yang sudah
-punya riwayat tidak bisa dihapus.
+Catatan:
+
+- Hapus user: akun yang sedang login tidak bisa dihapus. User yang sudah
+  dirujuk `dispositions.created_by` atau `disposition_recipients.user_id`
+  ditolak FK `restrictOnDelete`; relasi `incoming_letters`/`outgoing_letters`
+  memakai `cascadeOnDelete`.
+- Menu **Pejabat** belum ada di sidebar; halaman `/officials` tetap bisa
+  diakses Administrator lewat URL langsung (permission `officials.*`).
+- `OfficialSeeder` (bagian dari `DatabaseSeeder`) mengisi 4 pejabat contoh
+  (Dekan, Wakil Dekan I–III) dengan `firstOrCreate`.
 
 ---
 
@@ -204,7 +229,7 @@ Browser
   ├─ routes/web.php + routes/auth.php     (auth middleware)
   │
   ▼
-Controller (Dashboard, Incoming, Outgoing, Disposition, Report, User, Position)
+Controller (Dashboard, Incoming, Outgoing, Disposition, Report, User, Position, Official)
   ├─ implements HasMiddleware → permission:xxx per action
   ├─ FormRequest (Store*/Update*) → validasi
   ├─ Service:
@@ -235,20 +260,24 @@ Blade views (layouts/app + sidebar dengan @can)
 ```
 positions ──< users ──< model_has_roles >── roles ──< role_has_permissions >── permissions
                  │
-                 ├──< incoming_letters (created_by)
-                 ├──< outgoing_letters (created_by)
-                 ├──< dispositions      (created_by)
-                 └──< disposition_recipients (user_id)
+                 ├──< incoming_letters (created_by, cascade)
+                 ├──< outgoing_letters (created_by, cascade)
+                 ├──< dispositions      (created_by, restrict)
+                 └──< disposition_recipients (user_id, restrict)
 
+officials ──< dispositions (official_id, nullable, nullOnDelete)
 incoming_letters ──1:1──< dispositions ──1:N──< disposition_recipients
 ```
 
 - `incoming_letters.status`: `Baru` / `Didisposisi` / `Selesai`
 - `incoming_letters.contact`: nomor HP Indonesia; `outgoing_letters.addressed_to` = "Kepada"
 - `dispositions.agenda_number`: `DIS-SM-<tahun>-<urut>` (nullable untuk data lama)
+- `dispositions.official_id`: nullable, FK ke `officials` (`nullOnDelete`)
+- `dispositions.priority`: `Biasa` / `Penting` / `Segera` / `Rahasia`
 - `dispositions.status`: `Baru` / `Diproses` / `Selesai`
 - `disposition_recipients.status`: `Baru` / `Diproses` / `Selesai`
-  (+ `processed_at`, `completed_at`)
+  (+ `processed_at`, `completed_at`, `note`); unik per `(disposition_id, user_id)`
+- `officials`: `name`, `position`, `is_active` (default true)
 
 ---
 
@@ -264,9 +293,8 @@ cp .env.example .env
 php artisan key:generate
 
 php artisan migrate
-php artisan db:seed                   # posisi, role, permission, mapping
-php artisan db:seed --class=UserSeeder
-php artisan db:seed --class=PositionSeeder  # akun demo
+php artisan db:seed                   # posisi, pejabat, role, permission, mapping
+php artisan db:seed --class=UserSeeder # 4 akun demo (admin/persuratan/rektor/staff)
 
 php artisan serve                     # http://127.0.0.1:8000
 ```
@@ -301,7 +329,7 @@ Aplikasi memakai **MySQL** (XAMPP), bukan SQLite.
 
    ```bash
    php artisan migrate:fresh --seed
-   php artisan db:seed --class=UserSeeder
+   php artisan db:seed --class=UserSeeder   # akun demo
    ```
 
 5. Verifikasi:
@@ -313,6 +341,13 @@ Aplikasi memakai **MySQL** (XAMPP), bukan SQLite.
 
 Catatan:
 
+- `DatabaseSeeder` menjalankan `PositionSeeder`, `OfficialSeeder`, `RoleSeeder`,
+  `PermissionSeeder`, dan `RolePermissionSeeder`. `UserSeeder` **tidak** dipanggil
+  otomatis dari situ, jadi jalankan terpisah untuk mendapat akun demo.
+- `PositionSeeder` dan `UserSeeder` memakai `create()` (tidak idempotent) —
+  jangan dijalankan dua kali di database yang sama; pakai
+  `migrate:fresh --seed` bila perlu reset. `OfficialSeeder`, `RoleSeeder`, dan
+  `PermissionSeeder` memakai `firstOrCreate`.
 - Kalau `.env` baru diubah, jalankan `php artisan config:clear` supaya Laravel
   tidak memakai config lama.
 - `SESSION_DRIVER`, `CACHE_STORE`, dan `QUEUE_CONNECTION` bernilai `database`,
@@ -345,11 +380,12 @@ dipertahankan (berisi surat/disposisi nyata, bukan hanya data demo).
 4. **Hindari dump SQL manual** (`sqlite3 .dump` → import MySQL): default value,
    index, dan tipe ENUM hasil dump SQLite sering ditolak MySQL.
 5. Kalau data SQLite isinya hanya akun seeder/demo (tanpa surat), tidak perlu
-   migrasi — cukup `php artisan migrate:fresh --seed` seperti langkah 10.2
-   poin 4.
+   migrasi — cukup `php artisan migrate:fresh --seed` lalu
+   `php artisan db:seed --class=UserSeeder` seperti langkah 10.2 poin 4.
 
 Data surat dummy (opsional): `php artisan db:seed --class=IncomingLetterSeeder`
-dan `--class=OutgoingLetterSeeder`.
+dan `--class=OutgoingLetterSeeder` (jalankan setelah `UserSeeder` karena
+mengambil `created_by` dari user yang ada).
 
 ---
 
