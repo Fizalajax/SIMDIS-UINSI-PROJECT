@@ -17,6 +17,7 @@ class Disposition extends Model
         'uuid',
         'agenda_number',
         'incoming_letter_id',
+        'official_id',
         'instruction',
         'note',
         'priority',
@@ -33,6 +34,14 @@ class Disposition extends Model
     }
 
     
+    public function official(): BelongsTo
+    {
+        return $this->belongsTo(
+            Official::class,
+            'official_id'
+        );
+    }
+
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(

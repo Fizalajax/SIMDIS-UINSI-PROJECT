@@ -54,6 +54,50 @@
 
         </div>
 
+        {{-- Pejabat yang Mendisposisi --}}
+        <div class="form-group">
+
+            <label>
+                Pejabat yang Mendisposisi
+            </label>
+
+            <select
+                name="official_id"
+                class="form-control @error('official_id') is-invalid @enderror">
+
+                <option value="">
+                    -- Pilih Pejabat --
+                </option>
+
+                @foreach($officials as $official)
+
+                    <option
+                        value="{{ $official->id }}"
+                        @selected(
+                            old(
+                                'official_id',
+                                $disposition->official_id ?? ''
+                            ) == $official->id
+                        )>
+
+                        {{ $official->name }} - {{ $official->position }}
+
+                    </option>
+
+                @endforeach
+
+            </select>
+
+            @error('official_id')
+
+                <span class="invalid-feedback">
+                    {{ $message }}
+                </span>
+
+            @enderror
+
+        </div>
+
         {{-- Penerima --}}
         <div class="form-group">
 

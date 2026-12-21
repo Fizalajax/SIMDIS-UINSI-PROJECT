@@ -326,6 +326,14 @@ return [
             'can' => 'users.view',
         ],
 
+        [
+            'text' => 'Pejabat',
+            'icon' => 'fas fa-user-tie',
+            'route' => 'officials.index',
+            'active' => ['officials*'],
+            'can' => 'officials.view',
+        ],
+
         ['header' => 'PERSURATAN'],
 
         [

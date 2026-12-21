@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 
 use App\Models\Disposition;
 use App\Models\IncomingLetter;
+use App\Models\Official;
 use App\Models\User;
 use App\Models\DispositionRecipient;
 
@@ -25,10 +26,22 @@ class DispositionController extends Controller implements HasMiddleware
         return [
 
             new Middleware(
+                'auth',
+                only: [
+                    'create',
+                    'store',
+                    'edit',
+                    'update',
+                    'print',
+                ]
+            ),
+
+            new Middleware(
                 'permission:disposition.view',
                 only: [
                     'index',
                     'show',
+                    'print',
                 ]
             ),
 
@@ -228,6 +241,10 @@ class DispositionController extends Controller implements HasMiddleware
             ->orderByDesc('received_date')
             ->get();
 
+        $officials = Official::where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
         $users = User::with('position')
             ->where('is_active', true)
             ->orderBy('full_name')
@@ -237,6 +254,7 @@ class DispositionController extends Controller implements HasMiddleware
             'dispositions.create',
             compact(
                 'incomingLetters',
+                'officials',
                 'users',
                 'selectedIncomingLetterId'
             )
@@ -354,12 +372,33 @@ class DispositionController extends Controller implements HasMiddleware
 
         $disposition->load([
             'incomingLetter',
+            'official',
             'recipients.user.position',
             'createdBy.position',
         ]);
 
         return view(
             'dispositions.show',
+            compact('disposition')
+        );
+    }
+
+    /**
+     * Tampilkan versi cetak disposisi.
+     */
+    public function print(Disposition $disposition)
+    {
+        $this->ensureCanViewDisposition($disposition);
+
+        $disposition->load([
+            'incomingLetter',
+            'official',
+            'recipients.user.position',
+            'createdBy.position',
+        ]);
+
+        return view(
+            'dispositions.print',
             compact('disposition')
         );
     }
@@ -411,6 +450,10 @@ class DispositionController extends Controller implements HasMiddleware
             ->orderByDesc('received_date')
             ->get();
 
+        $officials = Official::where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
         $users = User::with('position')
             ->where('is_active', true)
             ->orderBy('full_name')
@@ -426,10 +469,40 @@ class DispositionController extends Controller implements HasMiddleware
             compact(
                 'disposition',
                 'incomingLetters',
+                'officials',
                 'users',
                 'selectedRecipientIds'
             )
         );
+    }
+
+    /**
+     * Pastikan user yang sedang login boleh melihat disposisi.
+     */
+    private function ensureCanViewDisposition(Disposition $disposition): void
+    {
+        $user = Auth::user();
+
+        $isFullAccess = $user->hasAnyRole([
+            'Administrator',
+            'Admin Persuratan',
+        ]);
+
+        if (!$isFullAccess) {
+
+            $isRecipient = $disposition
+                ->recipients()
+                ->where('user_id', $user->id)
+                ->exists();
+
+            if (!$isRecipient) {
+
+                abort(
+                    403,
+                    'Anda tidak memiliki akses untuk melihat disposisi ini.'
+                );
+            }
+        }
     }
 
     /**

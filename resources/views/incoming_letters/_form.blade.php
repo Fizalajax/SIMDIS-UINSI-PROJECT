@@ -262,7 +262,12 @@
             <input
                 type="file"
                 name="file"
+                accept=".pdf"
                 class="form-control @error('file') is-invalid @enderror">
+
+            <small class="text-muted d-block">
+                Format PDF, maksimal 5 MB.
+            </small>
 
             @if(isset($incomingLetter))
 

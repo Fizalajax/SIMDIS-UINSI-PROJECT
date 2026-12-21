@@ -205,6 +205,10 @@
             class="form-control-file @error('file') is-invalid @enderror"
             accept=".pdf">
 
+        <small class="text-muted d-block">
+            Format PDF, maksimal 5 MB.
+        </small>
+
         @error('file')
             <span class="invalid-feedback d-block">
                 {{ $message }}

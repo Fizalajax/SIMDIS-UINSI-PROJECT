@@ -2,13 +2,15 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Disposition;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class StoreDispositionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return Gate::allows('create', Disposition::class);
     }
 
     public function rules(): array
@@ -18,6 +20,11 @@ class StoreDispositionRequest extends FormRequest
             'incoming_letter_id' => [
                 'required',
                 'exists:incoming_letters,id',
+            ],
+
+            'official_id' => [
+                'required',
+                'exists:officials,id',
             ],
 
             'recipient_ids' => [
@@ -48,6 +55,23 @@ class StoreDispositionRequest extends FormRequest
                 'in:Biasa,Penting,Segera,Rahasia',
             ],
 
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'incoming_letter_id.required' => 'Surat masuk wajib dipilih.',
+            'incoming_letter_id.exists' => 'Surat masuk yang dipilih tidak ditemukan.',
+            'official_id.required' => 'Pejabat yang mendisposisi wajib dipilih.',
+            'official_id.exists' => 'Pejabat yang dipilih tidak ditemukan.',
+            'recipient_ids.required' => 'Penerima disposisi wajib dipilih.',
+            'recipient_ids.array' => 'Penerima disposisi tidak valid.',
+            'recipient_ids.min' => 'Pilih minimal satu penerima disposisi.',
+            'recipient_ids.*.exists' => 'Penerima disposisi yang dipilih tidak ditemukan.',
+            'recipient_ids.*.distinct' => 'Penerima disposisi tidak boleh duplikat.',
+            'priority.required' => 'Prioritas wajib dipilih.',
+            'priority.in' => 'Prioritas yang dipilih tidak valid.',
         ];
     }
 }

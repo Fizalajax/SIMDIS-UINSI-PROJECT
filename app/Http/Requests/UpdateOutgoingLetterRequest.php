@@ -64,9 +64,17 @@ class UpdateOutgoingLetterRequest extends FormRequest
                 'nullable',
                 'file',
                 'mimes:pdf',
-                'max:2048',
+                'max:5120',
             ],
 
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'file.mimes' => 'File harus berformat PDF.',
+            'file.max' => 'Ukuran file maksimal 5 MB.',
         ];
     }
 }

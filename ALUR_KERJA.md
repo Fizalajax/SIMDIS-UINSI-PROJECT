@@ -66,7 +66,8 @@ Admin Persuratan / Staf:  Surat Masuk ──► Tambah
 store():
   ├─ agenda_number otomatis  SM-<tahun>-<urut 6 digit>
   ├─ file PDF diunggah ke disk "local" (storage/app/private/incoming_letters)
-  ├─ addressed_to ("Ditujukan") = teks bebas, opsional
+  ├─ addressed_to ("Ditujukan") = teks bebas, wajib
+  ├─ contact ("Kontak") = nomor HP Indonesia (08/628/+628, maks 15 karakter) atau "-"
   ├─ created_by = user login
   └─ status = "Baru" (default)
         │
@@ -78,6 +79,10 @@ Aturan:
 
 - **Edit** hanya boleh selama status `Baru`.
 - **Hapus** ditolak jika surat sudah punya disposisi.
+- **Kontak** divalidasi dua sisi: atribut HTML `maxlength="15"` + `pattern` HP Indonesia,
+  dan rule Laravel `max:15|regex:/^(-|(\+62|62|0)8[1-9][0-9]{7,10})$/` di
+  `Store/UpdateIncomingLetterRequest`. Di halaman detail, kontak diklik untuk menyalin
+  (clipboard + fallback `execCommand`, toast SweetAlert).
 - File hanya bisa diunduh lewat rute `incoming-letters/{id}/file` (sudah terautentikasi),
   bukan URL publik.
 - Data lama: `baru` → `dididposisi` → `selesai` berubah otomatis dari alur disposisi.
@@ -99,6 +104,7 @@ Surat masuk (Baru)
         │  tombol "Buat Disposisi" di detail surat / menu Disposisi
         ▼
 DispositionController::store()
+  ├─ agenda_number otomatis  DIS-SM-<tahun>-<urut 6 digit>
   ├─ tolak jika surat sudah punya disposisi (1 surat = 1 disposisi utama)
   ├─ status disposisi = "Baru"
   ├─ tiap penerima dibuat row DispositionRecipient(status = "Baru")
@@ -131,6 +137,9 @@ Aturan lain:
 - Disposisi `Selesai` tidak bisa diedit.
 - Disposisi yang sudah bukan `Baru` tidak bisa dihapus.
 - Hapus disposisi mengembalikan status surat masuk ke `Baru`.
+- Nomor agenda disposisi (`DIS-SM-...`) tampil di daftar/disposisi/laporan; data lama
+  (`agenda_number` NULL) fallback ke agenda surat masuk. Link agenda di laporan
+  disposisi menuju detail disposisi, bukan detail surat masuk.
 
 ---
 
@@ -142,6 +151,8 @@ Surat keluar dibuat (Admin Persuratan / Administrator)
         ▼
 store(): agenda_number SK-<tahun>-<urut>, file ke disk local, created_by
         │
+        ├─ recipient ("Tujuan") = instansi teks bebas, wajib
+        ├─ addressed_to ("Kepada") = nama orang teks bebas, wajib
         ▼
 Hanya CRUD; TIDAK ada status dan TIDAK masuk alur disposisi.
 ```
@@ -156,7 +167,7 @@ Prioritas surat keluar: `Biasa`, `Penting`, `Segera`, `Rahasia`.
 Menu Laporan (reports.view: Administrator & Rektor)
         │
         ▼
-Pilih jenis: surat masuk / surat keluar / disposisi
+Pilih jenis: semua jenis / surat masuk / surat keluar / disposisi
 Filter: rentang tanggal, status (masuk & disposisi), prioritas
         │
         ├─ Tampil di layar     → Reports index
@@ -210,7 +221,7 @@ Blade views (layouts/app + sidebar dengan @can)
 
 | Kebutuhan | Implementasi |
 |---|---|
-| Nomor agenda | `App\Services\NumberGenerator` (prefix `SM`, `SK`, `DSP`) |
+| Nomor agenda | `App\Services\NumberGenerator` (prefix `SM`, `SK`, `DIS-SM`) |
 | Upload file | `App\Services\FileUploadService` (disk `local`) |
 | UUID | trait `HasUuid` / `booted()` pada model |
 | Validasi | `app/Http/Requests/*` |
@@ -233,6 +244,8 @@ incoming_letters ──1:1──< dispositions ──1:N──< disposition_reci
 ```
 
 - `incoming_letters.status`: `Baru` / `Didisposisi` / `Selesai`
+- `incoming_letters.contact`: nomor HP Indonesia; `outgoing_letters.addressed_to` = "Kepada"
+- `dispositions.agenda_number`: `DIS-SM-<tahun>-<urut>` (nullable untuk data lama)
 - `dispositions.status`: `Baru` / `Diproses` / `Selesai`
 - `disposition_recipients.status`: `Baru` / `Diproses` / `Selesai`
   (+ `processed_at`, `completed_at`)
@@ -252,7 +265,8 @@ php artisan key:generate
 
 php artisan migrate
 php artisan db:seed                   # posisi, role, permission, mapping
-php artisan db:seed --class=UserSeeder  # akun demo
+php artisan db:seed --class=UserSeeder
+php artisan db:seed --class=PositionSeeder  # akun demo
 
 php artisan serve                     # http://127.0.0.1:8000
 ```
@@ -372,7 +386,7 @@ urut dari data ke tampilan.
 | # | File | Yang diubah |
 |---|---|---|
 | 7 | [show.blade.php](resources/views/incoming_letters/show.blade.php) | Satu `x-page.description-row` di *Informasi Surat*. |
-| 8 | [index.blade.php](resources/views/incoming_letters/index.blade.php) | Kolom `<th>`/`<td>` **dan** `colspan` baris kosong (saat ini `colspan="10"`) ikut disesuaikan. |
+| 8 | [index.blade.php](resources/views/incoming_letters/index.blade.php) | Kolom `<th>`/`<td>` **dan** `colspan` baris kosong (saat ini `colspan="11"`) ikut disesuaikan. |
 | 9 | [IncomingLetterController.php](app/Http/Controllers/IncomingLetterController.php) → `index()` | `orWhere(...)` di pencarian, atau `with(...)` kalau kolomnya relasi. |
 | 10 | [IncomingLetterController.php](app/Http/Controllers/IncomingLetterController.php) → `show()` | Tambah nama relasi di `load([...])` kalau fitur baru berupa relasi. |
 
@@ -380,7 +394,7 @@ urut dari data ke tampilan.
 
 | # | File | Yang diubah |
 |---|---|---|
-| 11 | [ReportsExport.php](app/Exports/ReportsExport.php) | Baris `sheet` surat masuk (baris 46–49). |
+| 11 | [ReportsExport.php](app/Exports/ReportsExport.php) | Baris `sheet` surat masuk + `headings()`; laporan `type=all` memakai kolom ringkas. |
 | 12 | [ReportController.php](app/Http/Controllers/ReportController.php) | Rule filter, query, dan parameter kiriman ke view/export. |
 | 13 | [reports/index.blade.php](resources/views/reports/index.blade.php) | Input filter + parameter di link PDF/Excel. |
 

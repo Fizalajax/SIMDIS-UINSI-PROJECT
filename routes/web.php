@@ -6,6 +6,7 @@ use App\Http\Controllers\PositionController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\IncomingLetterController;
 use App\Http\Controllers\OutgoingLetterController;
+use App\Http\Controllers\OfficialController;
 use App\Http\Controllers\DispositionController;
 use App\Http\Controllers\ReportController;
 
@@ -36,8 +37,13 @@ Route::middleware(['auth'])->group(function () {
         )->name('outgoing-letters.file');        
     Route::resource('positions', PositionController::class);  
     Route::resource('users', UserController::class);
+    Route::resource('officials', OfficialController::class);
     Route::resource('incoming-letters', IncomingLetterController::class);
     Route::resource('outgoing-letters', OutgoingLetterController::class);
+    Route::get(
+        'dispositions/{disposition}/print',
+        [DispositionController::class, 'print']
+    )->name('dispositions.print');
     Route::put(
         'disposition-recipients/{recipient}/process',
         [DispositionController::class, 'process']

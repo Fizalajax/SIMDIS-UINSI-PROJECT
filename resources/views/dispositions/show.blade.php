@@ -33,6 +33,15 @@
 
     @endif
 
+    <x-page.button
+        color="dark"
+        icon="fas fa-print"
+        :href="route('dispositions.print', $disposition)"
+        target="_blank"
+    >
+        Cetak
+    </x-page.button>
+
     {{-- Edit --}}
     @if(
         auth()->user()->can('disposition.edit')
@@ -188,6 +197,26 @@
 
                 </x-page.description-row>
 
+                <x-page.description-row label="Pejabat yang Mendisposisi">
+
+                    @if($disposition->official)
+
+                        <div class="font-weight-bold">
+                            {{ $disposition->official->name }}
+                        </div>
+
+                        <div class="text-muted small">
+                            {{ $disposition->official->position }}
+                        </div>
+
+                    @else
+
+                        <span class="text-muted">-</span>
+
+                    @endif
+
+                </x-page.description-row>
+
                 <x-page.description-row
                     label="Instruksi"
                     :value="$disposition->instruction ?: '-'" />
@@ -201,9 +230,9 @@
         </x-page.card>
 
 
-        {{-- Daftar Penerima --}}
+        {{-- Daftar Staf Pelaksana --}}
         <x-page.card
-            title="Penerima Disposisi"
+            title="Staf Pelaksana"
             icon="fas fa-users"
         >
 

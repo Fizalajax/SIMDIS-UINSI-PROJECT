@@ -29,6 +29,11 @@ class PermissionSeeder extends Seeder
             'positions.edit',
             'positions.delete',
 
+            'officials.view',
+            'officials.create',
+            'officials.edit',
+            'officials.delete',
+
             'incoming.view',
             'incoming.create',
             'incoming.edit',
